@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
+import androidx.compose.ui.platform.LocalContext                     // ✅ Added
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -26,10 +27,13 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavHostController                      // ✅ Added
-import androidx.navigation.compose.rememberNavController         // ✅ Added
+import androidx.lifecycle.viewmodel.compose.viewModel                // ✅ Added
+import androidx.navigation.NavController
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.example.carparkingsystem.R
-import com.example.carparkingsystem.navigation.ROUTE_REGISTER   // ✅ Added
+import com.example.carparkingsystem.data.AuthViewModel               // ✅ Added
+import com.example.carparkingsystem.navigation.ROUTE_REGISTER
 
 // ── Color Palette ─────────────────────────────────────────────────────────────
 private val DarkBg      = Color(0xFF050A14)
@@ -39,11 +43,13 @@ private val NeonPurple  = Color(0xFF7B2FFF)
 private val SubtleWhite = Color(0xAAFFFFFF)
 
 @Composable
-fun LoginScreen(navController: NavHostController) {             // ✅ Added navController parameter
+fun LoginScreen(navController: NavController) {
     // ── State variables ───────────────────────────────────────────────────────
     var email        by remember { mutableStateOf("") }
     var password     by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
+    val authViewModel: AuthViewModel = viewModel()                  // ✅ Added
+    val context = LocalContext.current                              // ✅ Added
 
     // ── Animations ────────────────────────────────────────────────────────────
     val infiniteTransition = rememberInfiniteTransition(label = "bg")
@@ -333,8 +339,13 @@ fun LoginScreen(navController: NavHostController) {             // ✅ Added nav
 
             // ── Login button ──────────────────────────────────────────────────
             Button(
-                onClick        = {
-                    navController.navigate("dashboard") // ✅ Navigate to dashboard on login
+                onClick = {
+                    authViewModel.login(                             // ✅ Now calls Firebase
+                        email = email,
+                        password = password,
+                        navController = navController,
+                        context = context
+                    )
                 },
                 modifier       = Modifier
                     .fillMaxWidth()
@@ -386,7 +397,7 @@ fun LoginScreen(navController: NavHostController) {             // ✅ Added nav
                     fontSize   = 13.sp,
                     fontWeight = FontWeight.Bold,
                     modifier   = Modifier.clickable {
-                        navController.navigate(ROUTE_REGISTER) // ✅ Navigates to Register
+                        navController.navigate(ROUTE_REGISTER)
                     }
                 )
             }
@@ -435,5 +446,5 @@ private fun NeonTextField(
 @Preview(showBackground = true)
 @Composable
 fun LoginScreenPreview() {
-    LoginScreen(rememberNavController()) // ✅ Pass navController in preview
+    LoginScreen(rememberNavController())
 }

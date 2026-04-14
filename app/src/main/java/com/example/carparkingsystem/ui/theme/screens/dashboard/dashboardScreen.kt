@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Payment
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,11 +43,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import androidx.navigation.compose.rememberNavController
+import com.example.carparkingsystem.data.AuthViewModel
+import com.example.carparkingsystem.navigation.ROUTE_ADDCAR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Dashboard() {
+fun Dashboard(navController: NavController) {
     val selectedItem = remember { mutableStateOf(0) }
+    val authViewModel: AuthViewModel = viewModel()
 
     Scaffold(
         topBar = {
@@ -61,14 +68,14 @@ fun Dashboard() {
         bottomBar = {
             NavigationBar(containerColor = Color.Gray) {
                 NavigationBarItem(
-                    selected = selectedItem.value == 0,
-                    onClick = { selectedItem.value = 0 },
+                    selected = selectedItem.value == 1,
+                    onClick = { selectedItem.value = 1 },
                     icon = { Icon(Icons.Default.Home, null) },
                     label = { Text("Home") }
                 )
                 NavigationBarItem(
-                    selected = selectedItem.value == 1,
-                    onClick = { selectedItem.value = 1 },
+                    selected = selectedItem.value == 0,
+                    onClick = { selectedItem.value = 0 },
                     icon = { Icon(Icons.Default.ArrowBackIosNew, null) },
                     label = { Text("Back") }
                 )
@@ -86,16 +93,25 @@ fun Dashboard() {
                 .fillMaxSize()
                 .padding(padding)
                 .padding(16.dp)
-                .verticalScroll(rememberScrollState()) // ✅ Added so cards don't get cut off
+                .verticalScroll(rememberScrollState())
         ) {
             Text(
                 text = "Smart Parking System",
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 20.dp)
+                modifier = Modifier.padding(bottom = 12.dp)
             )
 
-            // ── Wide stats card ──────────────────────────────
+            Button(
+                onClick = { authViewModel.logout(navController) },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Logout")
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // ── Wide stats card ──────────────────────────────────
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -120,7 +136,7 @@ fun Dashboard() {
                 }
             }
 
-            // ── Row 1: Add Car + View Cars ───────────────────
+            // ── Row 1: Add Car + View Cars ───────────────────────
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -128,12 +144,17 @@ fun Dashboard() {
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Card(
-                    modifier = Modifier.weight(1f).height(120.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(120.dp),
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E88E5))
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E88E5)),
+                    onClick = { navController.navigate(ROUTE_ADDCAR) }  // ✅ navigates to AddCarScreen
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(16.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -146,12 +167,17 @@ fun Dashboard() {
                 }
 
                 Card(
-                    modifier = Modifier.weight(1f).height(120.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(120.dp),
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF43A047))
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF43A047)),
+                    onClick = { /* navigate to View Cars */ }
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(16.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -164,7 +190,7 @@ fun Dashboard() {
                 }
             }
 
-            // ── Row 2: Get Tickets + Pay Now ─────────────────
+            // ── Row 2: Get Tickets + Pay Now ─────────────────────
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -172,12 +198,17 @@ fun Dashboard() {
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Card(
-                    modifier = Modifier.weight(1f).height(120.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(120.dp),
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFF6F00)) // Orange
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFF6F00)),
+                    onClick = { /* navigate to Get Tickets */ }
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(16.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -190,12 +221,17 @@ fun Dashboard() {
                 }
 
                 Card(
-                    modifier = Modifier.weight(1f).height(120.dp),  // ✅ Added missing 2nd card
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(120.dp),
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF8E24AA)) // Purple
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF8E24AA)),
+                    onClick = { /* navigate to Pay Now */ }
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(16.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -208,18 +244,23 @@ fun Dashboard() {
                 }
             }
 
-            // ── Row 3: My Bookings + Exit Parking ────────────
+            // ── Row 3: My Bookings + Exit Parking ────────────────
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Card(
-                    modifier = Modifier.weight(1f).height(120.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(120.dp),
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF00897B)) // Teal
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFF00897B)),
+                    onClick = { /* navigate to My Bookings */ }
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(16.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -232,12 +273,17 @@ fun Dashboard() {
                 }
 
                 Card(
-                    modifier = Modifier.weight(1f).height(120.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(120.dp),
                     shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE53935)) // Red
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE53935)),
+                    onClick = { /* navigate to Exit Parking */ }
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(16.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
@@ -256,5 +302,5 @@ fun Dashboard() {
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 fun DashboardScreenPreview() {
-    Dashboard()
+    Dashboard(rememberNavController())
 }

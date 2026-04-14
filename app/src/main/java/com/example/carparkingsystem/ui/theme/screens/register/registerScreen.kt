@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -32,22 +34,29 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavHostController                  // ✅ Added
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.example.carparkingsystem.R
+import com.example.carparkingsystem.data.AuthViewModel
 import com.example.carparkingsystem.navigation.ROUTE_LOGIN
 
-// ✅ Removed wrong import: com.example.carparkingsystem.navigation.RegisterScreen
-
 @Composable
-fun RegisterScreen(navController: NavHostController) {     // ✅ Fixed: capital R + added parameter
+fun RegisterScreen(navController: NavController) {
     var username by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("")}
+    var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }  // ✅ Fixed: was "remenber"
+    val authViewModel: AuthViewModel = viewModel()
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -75,7 +84,7 @@ fun RegisterScreen(navController: NavHostController) {     // ✅ Fixed: capital
         )
         Text(
             text = "Already done so?",
-            fontSize = 45.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             color = Color.Red
         )
@@ -90,6 +99,24 @@ fun RegisterScreen(navController: NavHostController) {     // ✅ Fixed: capital
         )
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedTextField(
+            value = phone,
+            label = { Text(text = "Enter Your Phone Number") },
+            onValueChange = { phone = it },
+            placeholder = { Text(text = "Please Enter Your Phone Number") },
+            leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
+            value = email,
+            label = { Text(text = "Enter Your Email") },
+            onValueChange = { email = it },
+            placeholder = { Text(text = "Please Enter Your Email") },
+            leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
             value = password,
             label = { Text(text = "Enter Password") },
             onValueChange = { password = it },
@@ -97,9 +124,27 @@ fun RegisterScreen(navController: NavHostController) {     // ✅ Fixed: capital
             leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
             modifier = Modifier.fillMaxWidth()
         )
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(                                   // ✅ Added missing confirm password field
+            value = confirmPassword,
+            label = { Text(text = "Confirm Password") },
+            onValueChange = { confirmPassword = it },
+            placeholder = { Text(text = "Please Confirm Password") },
+            leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+            modifier = Modifier.fillMaxWidth()
+        )
         Spacer(modifier = Modifier.height(16.dp))
         Button(
-            onClick = {},
+            onClick = {
+                authViewModel.signup(
+                    username = username,
+                    email = email,
+                    password = password,
+                    confirmPassword = confirmPassword,       // ✅ Fixed: added missing comma
+                    navController = navController,
+                    context = context
+                )
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(text = "Register")
@@ -108,9 +153,13 @@ fun RegisterScreen(navController: NavHostController) {     // ✅ Fixed: capital
         Row {
             Text(text = "Already Registered?", color = Color.Gray)
             Spacer(modifier = Modifier.width(4.dp))
-            Text(text = "Login here", color = Color.Magenta, modifier = Modifier.clickable {
-                navController.navigate(ROUTE_LOGIN)        // ✅ Now works — navController is defined
-            })
+            Text(
+                text = "Login here",
+                color = Color.Magenta,
+                modifier = Modifier.clickable {
+                    navController.navigate(ROUTE_LOGIN)
+                }
+            )
         }
     }
 }
@@ -118,5 +167,5 @@ fun RegisterScreen(navController: NavHostController) {     // ✅ Fixed: capital
 @Preview(showBackground = true)
 @Composable
 fun RegisterScreenPreview() {
-    RegisterScreen(rememberNavController())                // ✅ Matches new function signature
+    RegisterScreen(rememberNavController())
 }
