@@ -48,6 +48,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.example.carparkingsystem.data.AuthViewModel
 import com.example.carparkingsystem.navigation.ROUTE_ADDCAR
+import com.example.carparkingsystem.navigation.ROUTE_VIEWCAR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,7 +62,7 @@ fun Dashboard(navController: NavController) {
                 title = { Text(text = "Parking Dashboard") },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.DarkGray,
-                    titleContentColor = Color.Black
+                    titleContentColor = Color.White
                 )
             )
         },
@@ -149,7 +150,7 @@ fun Dashboard(navController: NavController) {
                         .height(120.dp),
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = Color(0xFF1E88E5)),
-                    onClick = { navController.navigate(ROUTE_ADDCAR) }  // ✅ navigates to AddCarScreen
+                    onClick = { navController.navigate(ROUTE_ADDCAR) }
                 ) {
                     Column(
                         modifier = Modifier
@@ -172,7 +173,7 @@ fun Dashboard(navController: NavController) {
                         .height(120.dp),
                     shape = RoundedCornerShape(20.dp),
                     colors = CardDefaults.cardColors(containerColor = Color(0xFF43A047)),
-                    onClick = { /* navigate to View Cars */ }
+                    onClick = { navController.navigate(ROUTE_VIEWCAR) }
                 ) {
                     Column(
                         modifier = Modifier

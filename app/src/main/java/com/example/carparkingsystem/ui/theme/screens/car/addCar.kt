@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,11 +46,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import coil.compose.rememberAsyncImagePainter
-import com.example.carparkingsystem.data.AuthViewModel
 import com.example.carparkingsystem.data.CarViewModel
+import kotlinx.coroutines.delay
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 // Custom colors
 val DarkGray = Color(0xFF212121)
@@ -76,6 +79,19 @@ fun AddCarScreen(navController: NavController) {
     var plateNumber by remember { mutableStateOf("") }
     var vehicleModel by remember { mutableStateOf("") }
     var phoneNumber by remember { mutableStateOf("") }
+    var carColor by remember { mutableStateOf("") }
+    var parkingDateTime by remember { mutableStateOf("") }
+
+    // Live clock that updates every second
+    LaunchedEffect(Unit) {
+        while (true) {
+            parkingDateTime = SimpleDateFormat(
+                "dd/MM/yyyy HH:mm:ss",
+                Locale.getDefault()
+            ).format(Date())
+            delay(1000)
+        }
+    }
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -84,6 +100,7 @@ fun AddCarScreen(navController: NavController) {
     }
     val carViewModel: CarViewModel = viewModel()
     val context = LocalContext.current
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -170,16 +187,36 @@ fun AddCarScreen(navController: NavController) {
                 modifier = Modifier.fillMaxWidth(),
                 colors = darkTextFieldColors()
             )
+            OutlinedTextField(
+                value = carColor,
+                onValueChange = { carColor = it },
+                label = { Text("Car Colour") },
+                modifier = Modifier.fillMaxWidth(),
+                colors = darkTextFieldColors()
+            )
+            OutlinedTextField(
+                value = parkingDateTime,
+                onValueChange = {},
+                label = { Text("Date & Time") },
+                modifier = Modifier.fillMaxWidth(),
+                colors = darkTextFieldColors(),
+                readOnly = true
+            )
 
             Button(
-                onClick = { carViewModel.uploadCar(
-                    imageUri,
-                    carOwnerName,
-                    plateNumber,
-                    vehicleModel,
-                    phoneNumber,
-                    context,
-                    navController) },
+                onClick = {
+                    carViewModel.uploadCar(
+                        imageUri,
+                        carOwnerName,
+                        plateNumber,
+                        vehicleModel,
+                        phoneNumber,
+                        carColor,
+                        parkingDateTime,
+                        context,
+                        navController
+                    )
+                },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Teal,
