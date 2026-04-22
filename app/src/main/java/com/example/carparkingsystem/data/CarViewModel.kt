@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavController
 import com.example.carparkingsystem.models.CarModel
 import com.example.carparkingsystem.navigation.ROUTE_DASHBOARD
+import com.example.carparkingsystem.navigation.ROUTE_VIEWCAR
 import com.google.firebase.database.FirebaseDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -101,6 +102,44 @@ class CarViewModel : ViewModel() {
         }
     }
 
+    fun updateCar(
+        carId: String,
+        imageUri: Uri?,
+        carOwnerName: String,
+        plateNumber: String,
+        vehicleModel: String,
+        phoneNumber: String,
+        carColor: String,
+        parkingDateTime: String,
+        context: Context,
+        navController: NavController
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val imageUrl = imageUri?.let { uploadToCloudinary(context, it) }
+                val ref = FirebaseDatabase.getInstance().getReference("Cars/$carId") // ✅ only one ref
+                val updatedCar = mapOf(
+                    "carOwnerName" to carOwnerName,
+                    "plateNumber" to plateNumber,
+                    "vehicleModel" to vehicleModel,
+                    "phoneNumber" to phoneNumber,
+                    "carColor" to carColor,
+                    "parkingDateTime" to parkingDateTime,
+                    "imageUrl" to imageUrl
+                )
+                ref.updateChildren(updatedCar).await() // ✅ correctly calls updateChildren
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(context, "Car updated successfully", Toast.LENGTH_LONG).show()
+                    navController.navigate(ROUTE_VIEWCAR) // ✅ goes back to car list
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(context, "Car Update Failed", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
     fun deleteCar(id: String, context: Context) {
         val ref = FirebaseDatabase.getInstance().getReference("Cars/$id")
         ref.removeValue().addOnSuccessListener {
@@ -109,4 +148,5 @@ class CarViewModel : ViewModel() {
             Toast.makeText(context, "Failed to delete car", Toast.LENGTH_LONG).show()
         }
     }
+
 }

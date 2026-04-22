@@ -170,8 +170,8 @@ fun CarCard(
 
                 TextButton(onClick = { showDialog = true }) {
                     Text(
-                        text = "Delete",
-                        color = MaterialTheme.colorScheme.error,
+                        text = "Update",
+                        color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.labelLarge
                     )
                 }
